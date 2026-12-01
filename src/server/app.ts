@@ -12,6 +12,9 @@ import { registerChatRoutes } from './http/routes/chat.js';
 import { registerSessionRoutes } from './http/routes/session.js';
 import { registerLogRoutes } from './http/routes/logs.js';
 import { registerSecurityRoutes } from './http/routes/security.js';
+import { registerEvalRoutes } from './http/routes/evals.js';
+import { runScenarios, type EvalReport } from '../evals/runner.js';
+import { createLlmJudge } from '../evals/judge.js';
 
 export interface AppDeps {
   config: Config;
@@ -20,6 +23,9 @@ export interface AppDeps {
   logs?: LogBuffer;
   limiter?: RateLimiter;
   now?: () => Date;
+  /** Substitui a execução real da suíte (testes). */
+  runEvals?: () => Promise<EvalReport>;
+  reportPath?: string;
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
@@ -42,6 +48,18 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerSessionRoutes(app, { sessions, config, listProviders: () => listProviderStatus(config) });
   registerLogRoutes(app, { logs });
   registerSecurityRoutes(app);
+  registerEvalRoutes(app, {
+    adminToken: config.adminToken,
+    runsPerHour: config.evalRunsPerHour,
+    reportPath: deps.reportPath ?? 'reports/eval-latest.json',
+    runEvals:
+      deps.runEvals ??
+      (() =>
+        runScenarios(
+          { ...agent, sessions: new SessionStore(), logs: new LogBuffer(200, () => {}) },
+          createLlmJudge(deps.providers, config.timeoutMs),
+        )),
+  });
 
   return app;
 }
