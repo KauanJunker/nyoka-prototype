@@ -42,6 +42,8 @@ export class ProviderError extends Error {
     readonly provider: ProviderName,
     readonly kind: ProviderErrorKind,
     readonly status?: number,
+    /** true quando a falha foi simulada pelo painel de falhas. */
+    readonly injected = false,
   ) {
     super(message);
     this.name = 'ProviderError';
