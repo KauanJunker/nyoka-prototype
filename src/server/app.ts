@@ -11,6 +11,7 @@ import { RateLimiter } from './http/rateLimiter.js';
 import { registerChatRoutes } from './http/routes/chat.js';
 import { registerSessionRoutes } from './http/routes/session.js';
 import { registerLogRoutes } from './http/routes/logs.js';
+import { registerSecurityRoutes } from './http/routes/security.js';
 
 export interface AppDeps {
   config: Config;
@@ -40,6 +41,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   registerChatRoutes(app, { agent, limiter, maxMessageChars: config.maxMessageChars });
   registerSessionRoutes(app, { sessions, config, listProviders: () => listProviderStatus(config) });
   registerLogRoutes(app, { logs });
+  registerSecurityRoutes(app);
 
   return app;
 }
