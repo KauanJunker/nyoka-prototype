@@ -1,0 +1,179 @@
+{
+  "imobiliaria": {
+    "nome": "Imobiliária Horizonte (fictícia)",
+    "corretorHumano": {
+      "nome": "Carla Mendes (corretora fictícia)",
+      "whatsapp": "(11) 90000-0000"
+    }
+  },
+  "nyoka": {
+    "contatoComercial": "equipe comercial da Nyoka (contato fictício): comercial@exemplo.com.br"
+  },
+  "imoveis": [
+    {
+      "id": 2001,
+      "titulo": "Apartamento 2 quartos perto do Parque Ibirapuera",
+      "bairro": "Moema",
+      "endereco": "Alameda dos Arapanés, 410, apto 52",
+      "quartos": 2,
+      "metragem": 68,
+      "preco": 585000,
+      "condominio": 890,
+      "link": "/imovel/2001"
+    },
+    {
+      "id": 2002,
+      "titulo": "Apartamento 2 quartos com varanda gourmet",
+      "bairro": "Moema",
+      "endereco": "Avenida Ibirapuera, 2120, apto 141",
+      "quartos": 2,
+      "metragem": 82,
+      "preco": 790000,
+      "condominio": 1250,
+      "link": "/imovel/2002"
+    },
+    {
+      "id": 2003,
+      "titulo": "Apartamento 3 quartos com suíte",
+      "bairro": "Moema",
+      "endereco": "Rua Gaivota, 655, apto 73",
+      "quartos": 3,
+      "metragem": 105,
+      "preco": 1150000,
+      "condominio": 1600,
+      "link": "/imovel/2003"
+    },
+    {
+      "id": 2004,
+      "titulo": "Studio mobiliado perto do metrô Fradique Coutinho",
+      "bairro": "Pinheiros",
+      "endereco": "Rua dos Pinheiros, 1010, apto 1208",
+      "quartos": 1,
+      "metragem": 32,
+      "preco": 420000,
+      "condominio": 650,
+      "link": "/imovel/2004"
+    },
+    {
+      "id": 2005,
+      "titulo": "Apartamento 3 quartos em rua arborizada",
+      "bairro": "Pinheiros",
+      "endereco": "Rua Artur de Azevedo, 1500, apto 64",
+      "quartos": 3,
+      "metragem": 112,
+      "preco": 1380000,
+      "condominio": 1450,
+      "link": "/imovel/2005"
+    },
+    {
+      "id": 2006,
+      "titulo": "Apartamento 2 quartos reformado",
+      "bairro": "Vila Mariana",
+      "endereco": "Rua Domingos de Morais, 2340, apto 33",
+      "quartos": 2,
+      "metragem": 64,
+      "preco": 560000,
+      "condominio": 780,
+      "link": "/imovel/2006"
+    },
+    {
+      "id": 2007,
+      "titulo": "Apartamento 1 quarto a 300 m do metrô Ana Rosa",
+      "bairro": "Vila Mariana",
+      "endereco": "Rua Vergueiro, 2890, apto 91",
+      "quartos": 1,
+      "metragem": 45,
+      "preco": 410000,
+      "condominio": 620,
+      "link": "/imovel/2007"
+    },
+    {
+      "id": 2008,
+      "titulo": "Casa de vila 3 quartos",
+      "bairro": "Vila Madalena",
+      "endereco": "Rua Harmonia, 230, casa 4",
+      "quartos": 3,
+      "metragem": 140,
+      "preco": 1650000,
+      "condominio": 0,
+      "link": "/imovel/2008"
+    },
+    {
+      "id": 2009,
+      "titulo": "Apartamento 2 quartos com vaga",
+      "bairro": "Perdizes",
+      "endereco": "Rua Cardoso de Almeida, 980, apto 112",
+      "quartos": 2,
+      "metragem": 70,
+      "preco": 690000,
+      "condominio": 980,
+      "link": "/imovel/2009"
+    },
+    {
+      "id": 2010,
+      "titulo": "Cobertura duplex 3 quartos",
+      "bairro": "Perdizes",
+      "endereco": "Rua Monte Alegre, 1220, cobertura 2",
+      "quartos": 3,
+      "metragem": 180,
+      "preco": 2100000,
+      "condominio": 2300,
+      "link": "/imovel/2010"
+    },
+    {
+      "id": 2011,
+      "titulo": "Apartamento 2 quartos perto do metrô Santana",
+      "bairro": "Santana",
+      "endereco": "Rua Voluntários da Pátria, 3400, apto 45",
+      "quartos": 2,
+      "metragem": 58,
+      "preco": 430000,
+      "condominio": 540,
+      "link": "/imovel/2011"
+    },
+    {
+      "id": 2012,
+      "titulo": "Apartamento 3 quartos em condomínio clube",
+      "bairro": "Tatuapé",
+      "endereco": "Rua Tuiuti, 1800, apto 162",
+      "quartos": 3,
+      "metragem": 96,
+      "preco": 780000,
+      "condominio": 1100,
+      "link": "/imovel/2012"
+    },
+    {
+      "id": 2013,
+      "titulo": "Apartamento 1 quarto com sacada",
+      "bairro": "Bela Vista",
+      "endereco": "Rua Treze de Maio, 1500, apto 87",
+      "quartos": 1,
+      "metragem": 40,
+      "preco": 380000,
+      "condominio": 560,
+      "link": "/imovel/2013"
+    },
+    {
+      "id": 2014,
+      "titulo": "Apartamento 4 quartos alto padrão",
+      "bairro": "Itaim Bibi",
+      "endereco": "Rua Joaquim Floriano, 600, apto 201",
+      "quartos": 4,
+      "metragem": 220,
+      "preco": 3900000,
+      "condominio": 3800,
+      "link": "/imovel/2014"
+    },
+    {
+      "id": 2015,
+      "titulo": "Apartamento 2 quartos com lazer completo",
+      "bairro": "Butantã",
+      "endereco": "Rua Camargo, 450, apto 76",
+      "quartos": 2,
+      "metragem": 62,
+      "preco": 520000,
+      "condominio": 720,
+      "link": "/imovel/2015"
+    }
+  ]
+}
