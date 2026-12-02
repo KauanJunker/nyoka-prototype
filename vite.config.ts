@@ -8,6 +8,7 @@ export default defineConfig(({ mode }) => {
     root: 'src/web',
     plugins: [react()],
     build: { outDir: '../../dist/web', emptyOutDir: true },
-    server: { port: 5173, proxy: { '/api': `http://localhost:${apiPort}` } },
+    // '/api/' com a barra: sem ela, o proxy também capturaria o módulo /api.ts do front.
+    server: { port: 5173, proxy: { '/api/': `http://localhost:${apiPort}` } },
   };
 });

@@ -40,7 +40,10 @@ export function ChatTab() {
   const endRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => saveHistory({ history, mode }), [history, mode]);
-  useEffect(() => endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' }), [items, pending]);
+  useEffect(() => {
+    // Com chaves: no Chromium recente scrollIntoView devolve uma Promise, e o React a trataria como limpeza.
+    endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' });
+  }, [items, pending]);
 
   async function send(message: string, retry = false) {
     const clean = message.trim();

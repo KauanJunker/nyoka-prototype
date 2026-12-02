@@ -111,3 +111,24 @@ test('estimateCostUsd', () => {
   expect(estimateCostUsd('gpt-4o-mini', { inputTokens: 1_000_000, outputTokens: 1_000_000 })).toBeCloseTo(0.75);
   expect(estimateCostUsd('desconhecido', { inputTokens: 5, outputTokens: 5 })).toBe(0);
 });
+
+test('reasoning_effort configurado é enviado; sem configuração o campo não vai', async () => {
+  const f = fakeFetch(200, okBody);
+  await createOpenAICompatibleProvider({ name: 'gemini', baseUrl: 'https://g', apiKey: 'k', models, reasoningEffort: 'low', fetchImpl: f.fn })
+    .complete({ tier: 'responder', messages: [] });
+  expect(f.body().reasoning_effort).toBe('low');
+  const f2 = fakeFetch(200, okBody);
+  await groq(f2.fn).complete({ tier: 'responder', messages: [] });
+  expect(f2.body().reasoning_effort).toBeUndefined();
+});
+
+test('buildProviders repassa o reasoning effort da configuração', async () => {
+  const calls: string[] = [];
+  const fn = (async (_url: string, init: RequestInit) => {
+    calls.push(String(init.body));
+    return new Response(JSON.stringify(okBody), { status: 200 });
+  }) as unknown as typeof fetch;
+  const [p] = buildProviders(loadConfig({ GROQ_API_KEY: 'a' }), fn);
+  await p.complete({ tier: 'classifier', messages: [] });
+  expect(JSON.parse(calls[0]).reasoning_effort).toBe('low');
+});

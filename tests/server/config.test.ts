@@ -10,8 +10,9 @@ test('defaults', () => {
   expect(c.maxMessageChars).toBe(1000);
   expect(c.evalRunsPerHour).toBe(3);
   expect(c.adminToken).toBeUndefined();
-  expect(c.models.groq).toEqual({ classifier: 'llama-3.1-8b-instant', responder: 'llama-3.3-70b-versatile' });
-  expect(c.models.gemini).toEqual({ classifier: 'gemini-2.5-flash-lite', responder: 'gemini-2.5-flash' });
+  expect(c.models.groq).toEqual({ classifier: 'openai/gpt-oss-20b', responder: 'openai/gpt-oss-120b' });
+  expect(c.models.gemini).toEqual({ classifier: 'gemini-flash-lite-latest', responder: 'gemini-flash-lite-latest' });
+  expect(c.reasoningEffort).toEqual({ groq: 'low', gemini: 'low' });
   expect(c.models.openai).toEqual({ classifier: 'gpt-4o-mini', responder: 'gpt-4o-mini' });
   expect(c.models.anthropic).toEqual({ classifier: 'claude-haiku-4-5', responder: 'claude-haiku-4-5' });
   expect(c.keys).toEqual({});
@@ -29,6 +30,11 @@ test('env overrides and empty keys ignored', () => {
   expect(c.isProduction).toBe(true);
   expect(c.adminToken).toBe('tok');
   expect(c.rateLimit.perIpPerHour).toBe(5);
+});
+
+test('reasoning effort configurável e desligável com off', () => {
+  const c = loadConfig({ GROQ_REASONING_EFFORT: 'medium', GEMINI_REASONING_EFFORT: 'off', OPENAI_REASONING_EFFORT: 'minimal' });
+  expect(c.reasoningEffort).toEqual({ groq: 'medium', openai: 'minimal' });
 });
 
 test('invalid numbers fall back to defaults', () => {

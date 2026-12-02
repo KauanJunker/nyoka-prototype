@@ -10,6 +10,8 @@ export function createOpenAICompatibleProvider(o: {
   baseUrl: string;
   apiKey: string;
   models: ModelPair;
+  /** Ex.: 'low' para gpt-oss (Groq) e Gemini, que raciocinam e gastam max_tokens nisso. */
+  reasoningEffort?: string;
   fetchImpl?: typeof fetch;
 }): Provider {
   const fetchImpl = o.fetchImpl ?? fetch;
@@ -21,6 +23,7 @@ export function createOpenAICompatibleProvider(o: {
       if (req.maxTokens !== undefined) body.max_tokens = req.maxTokens;
       if (req.temperature !== undefined) body.temperature = req.temperature;
       if (req.json) body.response_format = { type: 'json_object' };
+      if (o.reasoningEffort) body.reasoning_effort = o.reasoningEffort;
       const data = (await postJson(
         o.name,
         fetchImpl,

@@ -22,7 +22,7 @@ export async function classifyIntent(
   try {
     const r = await completeWithFallback(
       providers,
-      { tier: 'classifier', json: true, temperature: 0, maxTokens: 30, messages: buildClassifierMessages(o.text, o.mode, o.recent) },
+      { tier: 'classifier', json: true, temperature: 0, maxTokens: 300, messages: buildClassifierMessages(o.text, o.mode, o.recent) },
       { timeoutMs: o.timeoutMs },
     );
     return { intent: parseIntent(r.result.text), attempts: r.attempts, usage: { model: r.result.model, ...r.result.usage } };

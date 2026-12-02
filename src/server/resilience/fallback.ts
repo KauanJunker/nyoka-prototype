@@ -70,17 +70,17 @@ export async function completeWithFallback(
 
   for (const provider of providers) {
     for (let i = 0; i <= maxRetries; i++) {
-      const started = Date.now();
+      const started = performance.now();
       try {
         const result = await attemptOnce(provider, req, opts.timeoutMs);
-        attempts.push({ provider: provider.name, ok: true, latencyMs: Date.now() - started, retry: i > 0, model: result.model });
+        attempts.push({ provider: provider.name, ok: true, latencyMs: Math.round(performance.now() - started), retry: i > 0, model: result.model });
         return { result, provider: provider.name, attempts };
       } catch (err) {
         const pe = err instanceof ProviderError ? err : undefined;
         attempts.push({
           provider: provider.name,
           ok: false,
-          latencyMs: Date.now() - started,
+          latencyMs: Math.round(performance.now() - started),
           retry: i > 0,
           error: (err as Error).message,
           kind: pe?.kind,

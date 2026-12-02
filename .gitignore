@@ -4,3 +4,8 @@ dist
 reports/
 .superpowers/
 *:Zone.Identifier
+
+# Documentos internos (design, plano e achados): ficam só na máquina
+docs/
+Nyoka Agents achados*.md
+DEPLOY.md

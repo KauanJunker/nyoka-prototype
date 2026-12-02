@@ -11,6 +11,13 @@ async function app(env: Record<string, string>, runEvals = async () => report) {
   const reportPath = join(mkdtempSync(join(tmpdir(), 'evals-')), 'eval-latest.json');
   return buildApp({ config: loadConfig(env), providers: [], runEvals, reportPath });
 }
+async function waitIdle(a: Awaited<ReturnType<typeof app>>) {
+  for (let t = 0; t < 200; t++) {
+    const r = await a.inject({ method: 'GET', url: '/api/evals/latest' });
+    if (r.statusCode === 200 && !r.json().running) return;
+    await new Promise((res) => setTimeout(res, 10));
+  }
+}
 const run = (token?: string) => ({ method: 'POST' as const, url: '/api/evals/run', headers: token ? { 'x-admin-token': token } : {} });
 
 test('sem ADMIN_TOKEN → 403', async () => {
@@ -24,7 +31,7 @@ test('token errado → 401; certo → 202 e latest mostra o relatório', async (
   expect((await a.inject(run('errado'))).statusCode).toBe(401);
   expect((await a.inject(run())).statusCode).toBe(401);
   expect((await a.inject(run('tok'))).statusCode).toBe(202);
-  await new Promise((r) => setTimeout(r, 20));
+  await waitIdle(a);
   const latest = await a.inject({ method: 'GET', url: '/api/evals/latest' });
   expect(latest.statusCode).toBe(200);
   expect(latest.json()).toEqual({ running: false, report });
@@ -34,7 +41,7 @@ test('4ª execução na hora → 429', async () => {
   const a = await app({ ADMIN_TOKEN: 'tok' });
   for (let i = 0; i < 3; i++) {
     expect((await a.inject(run('tok'))).statusCode).toBe(202);
-    await new Promise((r) => setTimeout(r, 10));
+    await waitIdle(a); // o próximo pedido deve cair no limite, não no 409
   }
   expect((await a.inject(run('tok'))).statusCode).toBe(429);
 });

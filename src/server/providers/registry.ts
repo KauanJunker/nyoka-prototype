@@ -18,7 +18,7 @@ export function buildProviders(config: Config, fetchImpl?: typeof fetch): Provid
     providers.push(
       name === 'anthropic'
         ? createAnthropicProvider({ apiKey, models, fetchImpl })
-        : createOpenAICompatibleProvider({ name, baseUrl: BASE_URLS[name], apiKey, models, fetchImpl }),
+        : createOpenAICompatibleProvider({ name, baseUrl: BASE_URLS[name], apiKey, models, reasoningEffort: config.reasoningEffort[name], fetchImpl }),
     );
   }
   return providers;

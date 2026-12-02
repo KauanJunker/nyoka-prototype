@@ -1,4 +1,4 @@
-import { handleMessage, AgentFailure, type AgentDeps } from '../../src/server/agent/agent';
+import { handleMessage, AgentFailure, classifierTimeout, type AgentDeps } from '../../src/server/agent/agent';
 import { classifyIntent } from '../../src/server/agent/classifier';
 import { loadCatalog } from '../../src/server/agent/catalog';
 import { SessionStore } from '../../src/server/session/store';
@@ -124,4 +124,44 @@ test('falha injetada down no primeiro provedor → responde pelo segundo', async
   expect(r.provider).toBe('gemini');
   expect(g.calls).toHaveLength(0);
   expect(r.attempts.filter((a) => a.injected)).toHaveLength(2);
+});
+
+test('pedido de simulação por frase fixa troca o modo mesmo se o classificador falhar', async () => {
+  const g = fakeProvider('groq', { intent: 'fail', respond: 'Bem-vindo à Horizonte' });
+  const r = await handleMessage(deps([g.provider]), { sessionId: 's1', text: 'Quero ver a simulação agora' });
+  expect(r.mode).toBe('simulacao');
+  expect(g.responderCalls()[0].messages[0].content).toContain('/imovel/2001');
+});
+
+test('classificador usa timeout próprio, menor que o da resposta', async () => {
+  const g = fakeProvider('groq', { intent: 'outro', respond: 'ok' });
+  const d = { ...deps([g.provider]), timeoutMs: 400, classifierTimeoutMs: 50 };
+  d.sessions.getOrCreate('s1').faults = { down: [], slow: ['groq'] };
+  const started = Date.now();
+  await handleMessage(d, { sessionId: 's1', text: 'oi' }).catch(() => {});
+  const [log] = d.logs.list('s1');
+  expect(log.classifierAttempts[0]).toMatchObject({ kind: 'timeout' });
+  expect(log.classifierAttempts[0].latencyMs).toBeLessThan(200);
+  expect(Date.now() - started).toBeLessThan(800);
+});
+
+test('limites de tokens deixam espaço para modelos que raciocinam', async () => {
+  const g = fakeProvider('groq', { intent: 'outro', respond: 'ok' });
+  await handleMessage(deps([g.provider]), { sessionId: 's1', text: 'oi' });
+  expect(g.calls.find((c) => c.tier === 'classifier')!.maxTokens).toBeGreaterThanOrEqual(300);
+  expect(g.responderCalls()[0].maxTokens).toBeGreaterThanOrEqual(1500);
+});
+
+test('classifierTimeout padrão é o menor entre o timeout e 3 s', () => {
+  expect(classifierTimeout(8000)).toBe(3000);
+  expect(classifierTimeout(1000)).toBe(1000);
+});
+
+test('primeira resposta após entrar na simulação recebe o aviso de início', async () => {
+  const g = fakeProvider('groq', { intent: 'pedido_demo', respond: 'ok' });
+  const d = deps([g.provider]);
+  await handleMessage(d, { sessionId: 's1', text: 'quero ver a demo' });
+  expect(g.responderCalls()[0].messages[0].content).toContain('Esta é a primeira resposta da simulação');
+  await handleMessage(d, { sessionId: 's1', text: 'tem em Moema?' });
+  expect(g.responderCalls()[1].messages[0].content).not.toContain('Esta é a primeira resposta da simulação');
 });

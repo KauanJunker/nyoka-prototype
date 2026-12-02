@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type { Config } from './config.js';
 import { loadCatalog } from './agent/catalog.js';
@@ -26,13 +29,15 @@ export interface AppDeps {
   /** Substitui a execução real da suíte (testes). */
   runEvals?: () => Promise<EvalReport>;
   reportPath?: string;
+  /** Pasta do React compilado (padrão: dist/web, ao lado de dist/server). */
+  webDir?: string;
 }
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const { config } = deps;
-  const app = Fastify({ trustProxy: true, logger: false, bodyLimit: 64 * 1024 });
+  const app = Fastify({ trustProxy: (_addr: string, hop: number) => hop < config.trustProxyHops, logger: false, bodyLimit: 64 * 1024 });
 
-  const sessions = deps.sessions ?? new SessionStore();
+  const sessions = deps.sessions ?? new SessionStore({ maxUserChars: config.maxMessageChars });
   const logs = deps.logs ?? new LogBuffer();
   const limiter = deps.limiter ?? new RateLimiter({ perKeyPerHour: config.rateLimit.perIpPerHour, globalPerDay: config.rateLimit.globalPerDay });
   const agent: AgentDeps = { providers: deps.providers, sessions, logs, catalog: loadCatalog(), timeoutMs: config.timeoutMs, now: deps.now };
@@ -59,6 +64,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
           { ...agent, sessions: new SessionStore(), logs: new LogBuffer(200, () => {}) },
           createLlmJudge(deps.providers, config.timeoutMs),
         )),
+  });
+
+  const webDir = deps.webDir ?? fileURLToPath(new URL('../web', import.meta.url));
+  const serveWeb = config.isProduction && existsSync(webDir);
+  if (serveWeb) await app.register(fastifyStatic, { root: webDir, wildcard: false });
+
+  app.setNotFoundHandler((req, reply) => {
+    if (serveWeb && req.method === 'GET' && !req.url.startsWith('/api')) return reply.sendFile('index.html');
+    return reply.code(404).send({ error: 'Rota não encontrada.' });
   });
 
   return app;

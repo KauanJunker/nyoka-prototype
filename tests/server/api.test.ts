@@ -156,3 +156,24 @@ test('GET /api/logs filtra pela sessão e não tem texto das mensagens', async (
   expect(r.body).not.toContain('secreta');
   expect((await a.inject({ method: 'GET', url: '/api/logs' })).statusCode).toBe(400);
 });
+
+test('X-Forwarded-For falsificado não burla o limite por IP (confia só no último proxy)', async () => {
+  const a = await app([fakeProvider('groq', {}).provider]);
+  let last = 0;
+  for (let i = 0; i < 31; i++) {
+    last = (await a.inject({ ...chat({ sessionId: `x${i}`, text: 'oi' }, '10.0.0.1'), headers: { 'x-forwarded-for': `${i}.${i}.${i}.${i}, 8.8.4.4` } })).statusCode;
+  }
+  expect(last).toBe(429);
+});
+
+test('histórico restaurado é limitado em tamanho', async () => {
+  const g = fakeProvider('groq', { respond: 'ok' });
+  const a = await app([g.provider]);
+  const history = Array.from({ length: 12 }, (_, i) => ({ role: i % 2 ? 'assistant' : 'user', content: 'x'.repeat(5000) }));
+  expect((await a.inject(chat({ sessionId: 'grande', text: 'oi', history }))).statusCode).toBe(200);
+  const msgs = g.responderCalls()[0].messages.slice(1);
+  const total = msgs.reduce((n, m) => n + m.content.length, 0);
+  expect(total).toBeLessThanOrEqual(16000 + 2);
+  for (const m of msgs) expect(m.content.length).toBeLessThanOrEqual(m.role === 'user' ? 1000 : 4000);
+  expect(msgs[msgs.length - 1]).toEqual({ role: 'user', content: 'oi' });
+});

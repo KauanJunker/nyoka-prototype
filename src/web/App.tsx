@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
+import { HowToModal, markHowToSeen, wasHowToSeen } from './components/HowToModal';
 import { ChatTab } from './tabs/ChatTab';
 
 type TabId = 'chat' | 'log' | 'testes' | 'seguranca' | 'sobre';
@@ -17,6 +18,11 @@ function initialTab(): TabId {
 
 export function App({ panels = {} }: { panels?: Partial<Record<TabId, ReactNode>> }) {
   const [tab, setTab] = useState<TabId>(initialTab);
+  const [showHowTo, setShowHowTo] = useState(() => !wasHowToSeen());
+  const closeHowTo = useCallback(() => {
+    markHowToSeen();
+    setShowHowTo(false);
+  }, []);
   const select = (id: TabId) => {
     setTab(id);
     try {
@@ -39,12 +45,14 @@ export function App({ panels = {} }: { panels?: Partial<Record<TabId, ReactNode>
             </button>
           ))}
         </nav>
+        <button type="button" className="ghost" onClick={() => setShowHowTo(true)}>Como testar</button>
       </header>
       <main className="main">
         {/* O chat fica montado para não perder o estado ao trocar de aba. */}
         <div hidden={tab !== 'chat'}><ChatTab /></div>
         {tab !== 'chat' && (panels[tab] ?? <p className="muted">Em breve.</p>)}
       </main>
+      {showHowTo && <HowToModal onClose={closeHowTo} />}
     </div>
   );
 }

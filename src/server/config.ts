@@ -12,21 +12,27 @@ export interface Config {
   providerOrder: ProviderName[];
   keys: Partial<Record<ProviderName, string>>;
   models: Record<ProviderName, ModelPair>;
+  /** reasoning_effort enviado a modelos que raciocinam (ausente = não envia). */
+  reasoningEffort: Partial<Record<ProviderName, string>>;
   timeoutMs: number;
   rateLimit: { perIpPerHour: number; globalPerDay: number };
   maxMessageChars: number;
   adminToken?: string;
   evalRunsPerHour: number;
+  /** Quantos proxies à frente do servidor são confiáveis para o X-Forwarded-For. */
+  trustProxyHops: number;
 }
 
 type Env = Record<string, string | undefined>;
 
 const DEFAULT_MODELS: Record<ProviderName, ModelPair> = {
-  groq: { classifier: 'llama-3.1-8b-instant', responder: 'llama-3.3-70b-versatile' },
-  gemini: { classifier: 'gemini-2.5-flash-lite', responder: 'gemini-2.5-flash' },
+  groq: { classifier: 'openai/gpt-oss-20b', responder: 'openai/gpt-oss-120b' },
+  gemini: { classifier: 'gemini-flash-lite-latest', responder: 'gemini-flash-lite-latest' },
   openai: { classifier: 'gpt-4o-mini', responder: 'gpt-4o-mini' },
   anthropic: { classifier: 'claude-haiku-4-5', responder: 'claude-haiku-4-5' },
 };
+
+const DEFAULT_REASONING: Partial<Record<ProviderName, string>> = { groq: 'low', gemini: 'low' };
 
 function positiveInt(value: string | undefined, fallback: number): number {
   if (value === undefined || value.trim() === '') return fallback;
@@ -54,6 +60,7 @@ export function loadConfig(env: Env): Config {
 
   const keys: Partial<Record<ProviderName, string>> = {};
   const models = {} as Record<ProviderName, ModelPair>;
+  const reasoningEffort: Partial<Record<ProviderName, string>> = {};
   for (const name of PROVIDER_NAMES) {
     const prefix = name.toUpperCase();
     const key = nonEmpty(env[`${prefix}_API_KEY`]);
@@ -62,6 +69,8 @@ export function loadConfig(env: Env): Config {
       classifier: nonEmpty(env[`${prefix}_CLASSIFIER_MODEL`]) ?? DEFAULT_MODELS[name].classifier,
       responder: nonEmpty(env[`${prefix}_RESPONDER_MODEL`]) ?? DEFAULT_MODELS[name].responder,
     };
+    const effort = nonEmpty(env[`${prefix}_REASONING_EFFORT`]) ?? DEFAULT_REASONING[name];
+    if (effort && effort !== 'off') reasoningEffort[name] = effort;
   }
 
   return {
@@ -70,6 +79,7 @@ export function loadConfig(env: Env): Config {
     providerOrder: order as ProviderName[],
     keys,
     models,
+    reasoningEffort,
     timeoutMs: positiveInt(env.PROVIDER_TIMEOUT_MS, 8000),
     rateLimit: {
       perIpPerHour: positiveInt(env.RATE_LIMIT_PER_IP_HOUR, 30),
@@ -78,5 +88,6 @@ export function loadConfig(env: Env): Config {
     maxMessageChars: positiveInt(env.MAX_MESSAGE_CHARS, 1000),
     adminToken: nonEmpty(env.ADMIN_TOKEN),
     evalRunsPerHour: positiveInt(env.EVAL_RUNS_PER_HOUR, 3),
+    trustProxyHops: env.TRUST_PROXY_HOPS === '0' ? 0 : positiveInt(env.TRUST_PROXY_HOPS, 1),
   };
 }

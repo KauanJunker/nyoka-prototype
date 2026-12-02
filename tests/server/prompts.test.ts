@@ -35,3 +35,24 @@ test('classificador lista todas as intenções, pede JSON e inclui a mensagem', 
   expect(msgs[0].content).toMatch(/json/i);
   expect(msgs[msgs.length - 1]).toEqual({ role: 'user', content: expect.stringContaining('quero ver a demo') });
 });
+
+test('classificador: "como funciona" não é pedido de demo; pedido explícito é', () => {
+  const sys = buildClassifierMessages('x', 'vendedor', [])[0].content;
+  expect(sys).toMatch(/pedido_demo:[^\n]*explicitamente/);
+  expect(sys).toContain('"Como a Nyoka funciona?" → outro');
+  expect(sys).toContain('"Quero ver a demonstração" → pedido_demo');
+});
+
+test('simulação: lembrete de saída só na primeira resposta', () => {
+  const first = buildSystemPrompt({ mode: 'simulacao', intent: 'pedido_demo', catalog, agenda, simulationJustStarted: true });
+  const later = buildSystemPrompt({ mode: 'simulacao', intent: 'busca_imovel', catalog, agenda });
+  expect(first).toContain('Esta é a primeira resposta da simulação');
+  expect(later).toContain('Não repita o lembrete de "sair da simulação"');
+  expect(later).not.toContain('Esta é a primeira resposta da simulação');
+});
+
+test('simulação: agenda só quando falam de visita e orçamento estrito', () => {
+  const p = buildSystemPrompt({ mode: 'simulacao', intent: 'busca_imovel', catalog, agenda });
+  expect(p).toContain('Só mostre horários quando o cliente falar em visita');
+  expect(p).toMatch(/acima do orçamento.*diga quanto passa/);
+});

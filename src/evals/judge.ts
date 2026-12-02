@@ -13,7 +13,7 @@ export function createLlmJudge(providers: Provider[], timeoutMs: number): Judge 
       const r = await completeWithFallback(
         providers,
         {
-          tier: 'responder', json: true, temperature: 0, maxTokens: 200,
+          tier: 'responder', json: true, temperature: 0, maxTokens: 800,
           messages: [
             {
               role: 'system',

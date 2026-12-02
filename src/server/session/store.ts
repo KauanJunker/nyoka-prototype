@@ -18,9 +18,24 @@ export class SessionStore {
   private maxMessages: number;
   private ttlMs: number;
   private now: () => number;
+  private maxUserChars: number;
+  private maxAssistantChars: number;
+  private maxRestoreChars: number;
 
-  constructor(opts: { maxMessages?: number; ttlMs?: number; now?: () => number } = {}) {
+  constructor(
+    opts: {
+      maxMessages?: number;
+      ttlMs?: number;
+      now?: () => number;
+      maxUserChars?: number;
+      maxAssistantChars?: number;
+      maxRestoreChars?: number;
+    } = {},
+  ) {
     this.maxMessages = opts.maxMessages ?? 40;
+    this.maxUserChars = opts.maxUserChars ?? 1000;
+    this.maxAssistantChars = opts.maxAssistantChars ?? 4000;
+    this.maxRestoreChars = opts.maxRestoreChars ?? 16000;
     this.ttlMs = opts.ttlMs ?? 2 * 60 * 60 * 1000;
     this.now = opts.now ?? Date.now;
   }
@@ -51,8 +66,19 @@ export class SessionStore {
     const s = this.getOrCreate(id);
     s.history = (Array.isArray(history) ? history : [])
       .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
-      .map((m) => ({ role: m.role, content: m.content }))
+      .map((m) => ({
+        role: m.role,
+        content: m.content.slice(0, m.role === 'user' ? this.maxUserChars : this.maxAssistantChars),
+      }))
       .slice(-this.maxMessages);
+    // Histórico vem do navegador: limita o total para não virar um atalho de custo.
+    let total = 0;
+    let start = s.history.length;
+    while (start > 0 && total + s.history[start - 1].content.length <= this.maxRestoreChars) {
+      total += s.history[start - 1].content.length;
+      start--;
+    }
+    s.history = s.history.slice(start);
     s.mode = isAgentMode(mode) ? mode : 'vendedor';
     return s;
   }

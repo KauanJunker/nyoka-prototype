@@ -75,3 +75,20 @@ test('modo simulação troca selo e botão', async () => {
   await waitFor(() => expect(screen.getByText('Modo: simulação, corretor')).toBeTruthy());
   expect(screen.getByText('Encerrar simulação')).toBeTruthy();
 });
+
+test('não quebra quando scrollIntoView devolve uma Promise (Chromium recente)', async () => {
+  const original = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function () { return Promise.resolve(); } as never;
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+  try {
+    stubServer([json(200, reply(['Olá!']))]);
+    render(<ChatTab />);
+    fireEvent.change(screen.getByLabelText('Mensagem'), { target: { value: 'oi' } });
+    fireEvent.click(screen.getByText('Enviar'));
+    expect(await screen.findByText('Olá!')).toBeTruthy();
+    expect(errors.mock.calls.flat().join(' ')).not.toMatch(/must not return anything|destroy is not a function/);
+  } finally {
+    Element.prototype.scrollIntoView = original;
+    errors.mockRestore();
+  }
+});
