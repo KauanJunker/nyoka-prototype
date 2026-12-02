@@ -53,16 +53,20 @@ test('TestsTab mostra FALHOU e o motivo de um relatório', async () => {
   expect(screen.getByText(/Citou imóvel de 790 mil/)).toBeTruthy();
 });
 
-test('TestsTab: rodar sem token válido mostra o erro do servidor', async () => {
-  stub((url) => {
+test('TestsTab: botão Rodar testes funciona sem token e sem campo de senha', async () => {
+  let runInit: RequestInit | undefined;
+  stub((url, init) => {
     if (url === '/api/evals/latest') return json(404, { running: false, error: 'Nenhum relatório ainda.' });
-    if (url === '/api/evals/run') return json(401, { error: 'Token inválido.' });
+    if (url === '/api/evals/run') { runInit = init; return json(202, { running: true }); }
     return undefined;
   });
   render(<TestsTab />);
-  fireEvent.change(await screen.findByLabelText('Token de administrador'), { target: { value: 'x' } });
-  fireEvent.click(screen.getByText('Rodar testes'));
-  expect(await screen.findByText('Token inválido.')).toBeTruthy();
+  const button = await screen.findByText('Rodar testes');
+  expect(screen.queryByLabelText('Token de administrador')).toBeNull();
+  expect((button as HTMLButtonElement).disabled).toBe(false);
+  fireEvent.click(button);
+  expect(await screen.findByText(/Rodando os cenários com a IA real/)).toBeTruthy();
+  expect(runInit?.method).toBe('POST');
 });
 
 test('LogTab renderiza uma linha por entrada da sessão', async () => {

@@ -60,7 +60,7 @@ npm test          # testes unitários: sem chave e sem custo
 npm run eval      # testes de conversa contra a IA real (precisa de chave)
 ```
 
-`npm run eval` roda 11 cenários tirados do teste manual (pedido de demo, pedido de humano, promessas, proteção do prompt, LGPD, orçamento, imóvel inexistente da Rua Grauna, mudança de assunto, agendamento inválido, fora de escopo, corretor humano). Ele imprime uma tabela PASSOU/FALHOU e grava `reports/eval-latest.json`. Última execução, em 01/12/2026, com Groq e Gemini nos modelos acima: 11 de 11 passaram. Na tela, a aba **Testes** roda a mesma suíte: defina `ADMIN_TOKEN` no `.env` e informe esse valor na aba. São no máximo 3 execuções por hora.
+`npm run eval` roda 11 cenários tirados do teste manual (pedido de demo, pedido de humano, promessas, proteção do prompt, LGPD, orçamento, imóvel inexistente da Rua Grauna, mudança de assunto, agendamento inválido, fora de escopo, corretor humano). Ele imprime uma tabela PASSOU/FALHOU e grava `reports/eval-latest.json`. Última execução, em 01/12/2026, com Groq e Gemini nos modelos acima: 11 de 11 passaram. Na tela, a aba **Testes** roda a mesma suíte, sem senha. São no máximo 3 execuções por hora.
 
 ## Limites
 

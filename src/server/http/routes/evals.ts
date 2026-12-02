@@ -22,9 +22,8 @@ export function registerEvalRoutes(
     return latest;
   }
 
-  app.post('/api/evals/run', async (req, reply) => {
-    if (!o.adminToken) return reply.code(403).send({ error: 'Execução de testes desativada neste servidor.' });
-    if (req.headers['x-admin-token'] !== o.adminToken) return reply.code(401).send({ error: 'Token inválido.' });
+  app.post('/api/evals/run', async (_req, reply) => {
+    // Aberto a qualquer visitante, sem token: o limite por hora abaixo protege a cota gratuita.
     if (running) return reply.code(409).send({ error: 'Os testes já estão rodando.' });
     const limit = limiter.hit('admin');
     if (!limit.ok) {

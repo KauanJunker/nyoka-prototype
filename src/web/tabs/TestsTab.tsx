@@ -4,7 +4,6 @@ import { getLatestEvals, runEvals, type EvalReport } from '../api';
 export function TestsTab() {
   const [report, setReport] = useState<EvalReport>();
   const [running, setRunning] = useState(false);
-  const [token, setToken] = useState('');
   const [message, setMessage] = useState<string>();
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
@@ -31,7 +30,7 @@ export function TestsTab() {
 
   async function start() {
     setMessage(undefined);
-    const r = await runEvals(token);
+    const r = await runEvals();
     if (r.ok) {
       setRunning(true);
       setMessage('Rodando os cenários com a IA real. Leva cerca de 1 minuto.');
@@ -45,8 +44,7 @@ export function TestsTab() {
         Os cenários do teste manual (orçamento, imóvel inexistente, pedido de humano, agendamento, LGPD, proteção do prompt, pedido de demo…) rodam contra o agente real. Cada um tem verificações objetivas e, quando precisa, um modelo juiz. Também roda no terminal com <code>npm run eval</code>.
       </p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <input type="password" placeholder="Token de administrador" aria-label="Token de administrador" value={token} onChange={(e) => setToken(e.target.value)} />
-        <button type="button" disabled={running || !token} onClick={() => void start()}>{running ? 'Rodando…' : 'Rodar testes'}</button>
+        <button type="button" disabled={running} onClick={() => void start()}>{running ? 'Rodando…' : 'Rodar testes'}</button>
       </div>
       {message && <p className="small">{message}</p>}
       {!report ? (

@@ -53,5 +53,5 @@ export const getLogs = (id: string) => request<LogEntry[]>(`/api/logs?sessionId=
 export const runSecurity = (kind: 'vulnerable' | 'safe', bairro: string) =>
   request<SqlDemoResult>(`/api/security/${kind}?bairro=${encodeURIComponent(bairro)}`);
 export const getSecurityExamples = () => request<{ label: string; value: string }[]>('/api/security/examples');
-export const runEvals = (token: string) => request<{ running: boolean }>('/api/evals/run', { method: 'POST', headers: { 'x-admin-token': token } });
+export const runEvals = () => request<{ running: boolean }>('/api/evals/run', { method: 'POST' });
 export const getLatestEvals = () => request<{ running: boolean; report: EvalReport }>('/api/evals/latest');
